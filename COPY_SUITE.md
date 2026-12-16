@@ -31,13 +31,12 @@ Everything lives in **one HTML file** (`copy-suite.html`, displayed as
 
 | Path | Role |
 |---|---|
-| `copy-suite.html` | **Copy Suite (V1, live)**. Displayed name is "Copy Suite". localStorage key `copyBlockBuilder.project` (internal JS string, unaffected by the filename). Linked in `index.html` under "Copy & content". |
-| `copy-suite-v2.html` | **Copy Suite V2 sandbox** — identical clone, own key `copySuiteV2.project` (seeded once from V1), **not linked in index**. Point of departure for what's next. |
+| `copy-suite.html` | **Copy Suite (live)**. Displayed name is "Copy Suite". localStorage key `copyBlockBuilder.project` (internal JS string, unaffected by the filename). Linked in `index.html` under "Copy & content". |
 | `shopify-consoleimport.html` | **Pipeline Generator** (pre-existing). Consumes `SKU,LANG,TITLE,COPY` (CSV/XLSX) → Shopify console-script + two Paragon xlsx files. Its logic is embedded into Copy Suite's Finalize section. |
 | `copy-to-html-writer.html` | Source of the reused contenteditable serializer + toolbar (`serializeNode`/`getHTML`). |
 | `.claude/skills/translate/SKILL.md` | The `/translate` skill (file in → translated file back). |
 | `.claude/skills/translate/translate_io.py` | Stdlib CSV+XLSX reader/writer + extract/apply. No openpyxl/pandas. |
-| `index.html` | Tool hub. V1 linked; V2 deliberately not. |
+| `index.html` | Tool hub. Links Copy Suite under "Copy & content". |
 
 External CDNs used by Copy Suite (client-side only): SheetJS (`xlsx`) and
 PapaParse — same libs the Pipeline Generator uses.
@@ -161,18 +160,6 @@ is the **effective** wrapper that returns it only while `isCanonical` holds, els
 
 All of these are **data edits** — find the `const` near the top of the
 `<script>` and add an entry.
-
-> **V1/V2 sync — read this.** *While V2 is still a synced clone of V1 (the
-> current state)*, apply every change to **both** files; they should stay
-> identical except V2's 4 sandbox lines (title, header, `STORAGE_KEY`,
-> `loadProject` seed). Shortcut: edit V1, then `cp copy-suite.html
-> copy-suite-v2.html` and re-apply those 4 patches. **The moment V2 forks into
-> the independent AI-writing tool, this convention ENDS:** maintain the two
-> independently — never `cp` V1 over V2, and never propagate a change either
-> direction. *How to tell which phase you're in:* `diff copy-suite.html
-> copy-suite-v2.html` — if it's just the ~11 sandbox lines, V2 is still a clone
-> (mirror edits); anything more means V2 has diverged (treat them as separate
-> tools, edit only the one you mean).
 
 After any edit, syntax-check with the Node `vm` pattern (see Verification).
 
@@ -328,7 +315,7 @@ These are the parts most likely to transplant into a sibling tool:
 
 ## Open threads / backlog
 
-Status: **V1 is approaching testing.** All universal disclaimers (incl. `dye_disc`),
+Status: **approaching testing.** All universal disclaimers (incl. `dye_disc`),
 the per-type How-to/Safety, the symbolism (22) and commercial (15) libraries, and the
 number-only SKU field are in. Remaining / planned:
 
@@ -352,7 +339,8 @@ number-only SKU field are in. Remaining / planned:
   collapsible category checklist, drag-reorder, Full/Short/Correspondences
   checkboxes). Canonical multi-select (no free-text fallback — the 151-entry
   searchable list replaced that need). Output: one `<p>` per material,
-  `<strong>Name</strong> | text`. Source content: `esoteric_materials_beliefs.xlsx`.
+  `<strong>Name</strong> | text`. The content lives in the `MATERIALS` const itself; the
+  spreadsheet it was first built from has been removed from the repo.
   *Not added to any `PRODUCT_TYPES` template yet* — it's a hand-added palette item;
   consider defaulting it onto gemstone/mala/chakra types. Re-translation/edits: the
   `/tmp/tr_*.py` + `/tmp/merge_mats.py` pipeline pattern (English source +
@@ -370,13 +358,10 @@ number-only SKU field are in. Remaining / planned:
   have the other languages picked up by `/translate`.
 - Optgroup grouping for the 48-item type dropdown (by category) if it feels long.
 - Larger translation batches: chunking story for `/translate` noted but untested at scale.
-- **V2 = independent AI writing tool** (next, left to Claude's judgement). Reuses this
-  whole skeleton (block model, canonical-injection layer, segment round-trip, embedded
-  pipeline). Start from this doc + `copy-suite-v2.html`.
 
 ## How to run / verify
 
-Static files — open `copy-suite-v2.html` directly or via `python3 -m
+Static files — open `copy-suite.html` directly or via `python3 -m
 http.server`. Build a product or two, Export for translation, run the file
 through `/translate`, Import, then Finalize. For headless checks of pure logic,
 use the Node `vm` pattern described above.
